@@ -1,0 +1,121 @@
+
+body {
+  background-image: url(/Images/background.jpg);
+  background-position: center;
+  background-attachment: fixed;
+  background-size: cover;
+  font-family: 'Roboto', sans-serif;
+  background-color: #f0f0f0;
+  color: #333;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  font-size: 2rem;
+  color: #2c3e50;
+  text-align: left;
+  padding: 20px;
+  font-weight: bold;
+}
+
+.navbar-brand {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #29abe2; /* Lighter blue to contrast */
+  text-transform: uppercase;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: #1e3b5a; /* Darker blue to match Adidas look */
+}
+
+.nav-links {
+  display: flex;
+  gap: 15px;
+}
+
+.nav-links li {
+  list-style: none;
+}
+
+.nav-links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+}
+
+.nav-links a i {
+  margin-right: 5px;
+}
+
+/* Login button to the far right */
+.navbar-right {
+  margin-left: auto;
+}
+
+/* Navbar item layout for full screen */
+@media (min-width: 768px) {
+  .nav-links {
+      margin-right: 20px;
+  }
+}
+
+#userDisplayDiv {
+  display: none; 
+  margin-top: 20px;
+  font-size: 1.2rem;
+  color: white;
+}
+
+#reviewBox{
+
+  margin: auto;
+  background-color: #1e3b5a;
+}
+
+#formCSS{
+  margin: 0 auto;
+  padding: 5px;
+  text-align: center;
+  width: 450px;
+  height: auto;
+  border: 10px, solid,black;
+  border-radius: 10px;
+  background-color: #1e3b5a;
+  color: white
+
+}
+
+.searchResults{
+  text-align: center;
+}
+
+table{
+
+  width: auto;
+  margin: auto;
+  border-collapse: collapse;
+  color: white;
+}
+
+th, td{
+  padding: 10px;
+  text-align: center;
+  border: 10px, solid,black;
+  
+  border-width:5px;
+  padding: 10px;
+  background-color: #1e3b5a;
+}
+
+th{
+  background-color: #1e3b5a;
+}

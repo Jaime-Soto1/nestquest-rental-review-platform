@@ -1,0 +1,113 @@
+same table from phase 1:
+
+
+-----------------------------------------------------------------------------
+phase 2 additions:
+Rental:
+
+
+CREATE TABLE rentals (
+    rentalId INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    description TEXT,
+    features TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (username) REFERENCES user(username)
+);
+
+DELIMITER //
+CREATE TRIGGER checkRentalLimit
+BEFORE INSERT ON rentals
+FOR EACH ROW
+BEGIN
+    IF (SELECT COUNT(*) FROM rentals 
+        WHERE username = NEW.username 
+        AND created_date >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+    ) >= 2 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'You can only post 2 rentals per day.';
+    END IF;
+END //
+DELIMITER ;
+
+------------------------------------------------------------------------------------------------------
+Review:
+
+CREATE TABLE reviews (
+    reviewId INT AUTO_INCREMENT PRIMARY KEY,
+    rentalId INT NOT NULL,
+    username VARCHAR(255) NOT NULL,
+    rating ENUM('excellent', 'good', 'fair', 'poor') NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (rentalId) REFERENCES rentals(rentalId),
+    FOREIGN KEY (username) REFERENCES user(username)
+);
+
+DELIMITER //
+CREATE TRIGGER checkReviewLimit
+BEFORE INSERT ON reviews
+FOR EACH ROW
+BEGIN
+    IF (SELECT COUNT(*) FROM reviews 
+        WHERE username = NEW.username 
+        AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+    ) >= 3 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'You can only post 3 reviews per day.';
+    END IF;
+END //
+DELIMITER ;
+
+
+DELIMITER //
+CREATE TRIGGER preventSelfReview
+BEFORE INSERT ON reviews
+FOR EACH ROW
+BEGIN
+    IF (SELECT username FROM rentals WHERE rentalId = NEW.rentalId) = NEW.username THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'You cannot review your own rental.';
+    END IF;
+END //
+DELIMITER ;
+
+ALTER TABLE reviews 
+ADD UNIQUE KEY uniqueReview (rentalId, username);
+
+
+--------------------------------------------------
+// new additions 11-13-2024 for rental table. Had to fix a mistake from last tabel which had the time with date created when posting a rental.
+
+ALTER TABLE rentals
+ADD COLUMN created_date DATE;
+
+UPDATE rentals
+SET created_date = DATE(created_at);
+
+ALTER TABLE rentals
+DROP COLUMN created_at;
+
+ALTER TABLE rentals
+MODIFY created_date DATE DEFAULT (CURRENT_DATE);
+
+-------------------------------------------------------------------------
+
+// needed to drop tigger for checking rental limits
+
+DROP TRIGGER checkRentalLimit
+
+//then add new TRIGGER
+
+DELIMITER //
+CREATE TRIGGER checkRentalLimit
+BEFORE INSERT ON rentals
+FOR EACH ROW
+BEGIN
+    IF (SELECT COUNT(*) FROM rentals 
+        WHERE username = NEW.username 
+        AND created_date >= DATE_SUB(NOW(), INTERVAL 1 DAY)
+    ) >= 2 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'You can only post 2 rentals per day.';
+    END IF;
+END //
+DELIMITER ;

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang=en dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+  <title>Add a Rental Unit Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--Our header that serves as menu bar to jump to pages-->
+  <header>
+    <div class="navbar">
+        <h1 class="navbar-brand">NestQuest</h1>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/signup.html"><i class="fas fa-user-plus"></i>Sign Up</a></li>
+                <li><a href="/login.html" class="login-button"><i class="fas fa-sign-in-alt"></i>Login</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i>Search for rental and add a review</a></li>
+                <li><a href="/Phase3.html"><i class="fas fa-search"></i>Phase 3 requirments</a></li>
+            </ul>
+        </nav>
+         <!-- div that is hidden till the user logins in and will display the username-->
+        <div class="navbar-right">
+          <div id="userDisplayDiv">
+            <span>Hello user: <span id="loggedInUserDisplaySpan"></span></span>
+          </div>
+        </div>
+    </div>
+  </header>
+
+  <!--form that will get the user's input-->
+ <div id="formCSS">
+  <form id="addRentalForm">
+    <label for="address">Address: <input type="text" id="address" name="address" required></label><br><br>
+
+    <label for="description">Description: <textarea id="description" name="description"></textarea></label><br><br>
+
+    <label for="features">Features: <input type="text" id="features" name="features" required></label><br><br>
+
+    <label for="price">Price: <input type="number" id="price" name="price" required></label><br><br>
+
+    <button type="submit">Add Rental</button>
+  </form>
+ </div>
+
+  <!-- html pages have there only scripts instead of a common script.js-->
+  <script>
+    // allows users add a rental to database
+    const addRentalButton=document.getElementById('addRentalForm');
+    addRentalButton.addEventListener('submit',async(event)=>
+    {
+      event.preventDefault();
+      const address=document.getElementById('address').value;
+      const description=document.getElementById('description').value;
+      const features=document.getElementById('features').value
+      const price=document.getElementById('price').value;
+                
+      try
+      {
+        //app.post to get info required from database
+        const serverResponse= await fetch('/addRental',
+        {
+          method: 'POST',
+          headers:{'Content-Type': 'application/json'},
+          body: JSON.stringify({address,description,features,price})
+        });
+
+        if(serverResponse.ok)
+        {
+          const serverData=await serverResponse.json();
+          alert(serverData.message);
+        }
+
+        else
+        {
+          const errorMessage=await serverResponse.json();
+          alert(errorMessage.error);
+        }
+      }
+      catch(error)
+      {
+        console.error('Error during adding rental:', error);
+        alert('Error during adding rental')
+      }            
+    });
+
+    //fucntion that checks if teh user is logged in a keeps them logged in using sessions
+    window.addEventListener('load', async() => 
+    {
+      try
+      {
+        const response= await fetch('/checkSession');
+
+        const results =await response.json();
+        if(response.ok)
+            {
+                if(results.loggedIn)
+                {
+                    document.getElementById('loggedInUserDisplaySpan').textContent=results.username;
+                    document.getElementById('userDisplayDiv').style.display='block'; 
+                }
+                else
+                {
+                    document.getElementById('userDisplayDiv').style.display='none';
+                }
+            }
+      }
+      catch(error)
+      {
+        console.error('Error in fetching session data:', error);
+        alert('Error in fetching session data');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang=en dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+  <title>Rental Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--Our header that serves as menu bar to jump to pages-->
+  <header>
+    <div class="navbar">
+        <h1 class="navbar-brand">NestQuest</h1>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/signup.html"><i class="fas fa-user-plus"></i>Sign Up</a></li>
+                <li><a href="/login.html" class="login-button"><i class="fas fa-sign-in-alt"></i>Login</a></li>
+                <li><a href="/addRental.html"><i class="fas fa-plus-circle"></i>Add a Rental</a></li>
+                <li><a href="/Phase3.html"><i class="fas fa-search"></i>Phase 3 requirments</a></li>
+            </ul>
+        </nav>
+         <!-- div that i hidden till the user logins in and will display the username-->
+          <!---->
+        <div class="navbar-right">
+          <div id="userDisplayDiv">
+            <span>Hello user: <span id="loggedInUserDisplaySpan"></span></span>
+          </div>
+        </div>
+    </div>
+  </header>
+
+  <!--table that serves the format of info needed in phase 2-->
+  <table>
+    <thead>
+        <tr>
+          <th>
+            <h1>Search for a rental</h1>
+            <form id="searchForm">
+              <label for="feature">Search by Feature:</label>
+              <input type="text" id="feature" name="feature">
+              <button type="submit">Search</button>
+            </form>
+            <br>
+            <div id="searchResult">
+              <table id="rentalsTable">
+                <thead>
+                  <tr>
+                    <th>Rental ID</th>
+                    <th>Address</th>
+                    <th>Description</th>
+                    <th>Feature</th>
+                    <th>Price</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </th>
+          <th>
+            <h1>Write a review</h1>
+            <div id="reviewBox">
+              <form id="reviewForm">
+                <label>Enter a rental unit's ID: <input type="text" id="rentalId"></label><br><br>
+                <label for="rating">Select a rating <select name="rating" id="rating">
+                  <option value="Select">Select a rating</option>
+                  <option value="Excellent">Excellent</option>
+                  <option value="Good">Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Poor">Poor</option>
+                </select></label><br><br>
+                <label>Description <textarea name="description" id="description"></textarea></label><br><br>
+                <button type="submit">Submit review</button>
+              </form>
+            </div>
+          </th>
+        </tr>
+    </thead>
+  </table>
+
+  <!-- html pages have there only scripts instead of a common script.js-->
+  <script>
+    // allows user to search rentals by feature user entered
+    let table=document.getElementById('rentalsTable').querySelector('tbody');
+    const searchForm = document.getElementById('searchForm');
+    const searchResultsDiv = document.getElementById('searchResults');
+    searchForm.addEventListener('submit', async (event) => {
+      event.preventDefault(); 
+
+      const tableBody=document.getElementById('rentalsTable').querySelector('tbody');
+      tableBody.innerHTML='';
+      const feature = document.getElementById('feature').value;
+
+      try {
+
+        const serverResponse = await fetch(`/search?feature=${feature}`); 
+
+        if (serverResponse.ok) {
+
+          const results = await serverResponse.json();
+
+          results.forEach(rental=>{
+            let row =table.insertRow();
+            row.insertCell().textContent=rental.rentalId;
+            row.insertCell().textContent=rental.address;
+            row.insertCell().textContent=rental.description;
+            row.insertCell().textContent=rental.features;
+            row.insertCell().textContent=rental.price;
+          });
+    
+        } else {
+          const errorData = await serverResponse.json();
+          alert(errorData.error || 'Error searching rentals.');
+        }
+      }
+      catch (error)
+      {
+        console.error('Error during search:', error);
+        alert('An error occurred while searching rentals.');
+      }
+    });
+
+    // user adds a review to a rental feature form selection exellecnt, good, fair, poor
+    const addReviewButton=document.getElementById('reviewForm');
+    addReviewButton.addEventListener('submit', async(event)=>
+    {
+      event.preventDefault();
+      const rentalId=document.getElementById('rentalId').value;
+      const rating=document.getElementById('rating').value;
+      const description=document.getElementById('description').value;
+
+      try
+      {
+        const serverResponse=await fetch('/addReview',
+        {
+          method: 'POST',
+          headers:{'Content-Type': 'application/json'},
+          body: JSON.stringify({rentalId,rating,description})
+        });
+
+        if(serverResponse.ok)
+        {
+          const serverData=await serverResponse.json();
+          alert(serverData.message);
+        }
+        else
+        {
+          const errorMessage=await serverResponse.json();
+          alert(errorMessage.error);
+        }
+      }
+      catch(error)
+      {
+        console.error('Error during adding review:', error);
+        alert('Error couldnt add your review');
+        }  
+
+      });
+
+    //fucntion that checks if teh user is logged in a keeps them logged in using sessions
+    window.addEventListener('load', async() => 
+    {
+      try
+      {
+        const response= await fetch('/checkSession');
+
+        const results =await response.json();
+        if(response.ok)
+            {
+                if(results.loggedIn)
+                {
+                    document.getElementById('loggedInUserDisplaySpan').textContent=results.username;
+                    document.getElementById('userDisplayDiv').style.display='block'; 
+                }
+                else
+                {
+                    document.getElementById('userDisplayDiv').style.display='none';
+                }
+            }
+      }
+      catch(error)
+      {
+        console.error('Error in fetching session data:', error);
+        alert('Error in fetching session data');
+      }
+    });
+
+  </script>
+</body>
+</html> 

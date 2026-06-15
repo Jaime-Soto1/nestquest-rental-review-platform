@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang=en dir="ltr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Comp 440 Team 5 Login Page</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    
+    <body>
+      <!--Our header that serves as menu bar to jump to pages-->
+      <header>
+        <div class="navbar">
+            <h1 class="navbar-brand">NestQuest</h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+                    <li><a href="/signup.html"><i class="fas fa-user-plus"></i>Sign Up</a></li>
+                    <li><a href="/addRental.html"><i class="fas fa-plus-circle"></i>Add a Rental</a></li>
+                    <li><a href="/search.html"><i class="fas fa-search"></i>Search for rental and add a review</a></li>
+                    <li><a href="/Phase3.html"><i class="fas fa-search"></i>Phase 3 requirments</a></li>
+                </ul>
+            </nav>
+             <!-- div that i hidden till the user logins in and will display the username-->
+            <div class="navbar-right">
+              <div id="userDisplayDiv">
+                <span>Hello user: <span id="loggedInUserDisplaySpan"></span></span>
+              </div>
+            </div>
+        </div>
+      </header>
+
+      <!--login form -->
+      <div id="formCSS">
+        <form id="loginForm" >
+          <label>Username: <input type="text" id="usernamelog"> </label><br><br>
+          <label>Password: <input type="password" id="passwordlog"> </label><br><br>
+          <button type="submit">Login</button>
+        </form>
+      </div>
+      
+      <!-- html pages have there only scripts instead of a common script.js-->
+      <script>
+        // login feature part of phase uses local storage for keeping user logged in then redirects to home.
+        const loginButton=document.getElementById('loginForm');
+        loginButton.addEventListener('submit',async(event)=>
+        {
+            event.preventDefault();
+            const username=document.getElementById('usernamelog').value;
+            const password=document.getElementById('passwordlog').value;
+            try
+            {
+                //app.post to get info required from database
+                const serverResponse= await fetch('/login',
+                    {
+                        method: 'POST',
+                        headers:{'Content-Type': 'application/json'},
+                        body: JSON.stringify({username,password})
+                    });
+                    if(serverResponse.ok)
+                    {
+                        const serverData=await serverResponse.json();
+                        alert(serverData.message);
+                        localStorage.setItem('username', serverData.username);
+                        window.location.href='/';
+                    }
+                    else
+                    {
+                        
+                        alert(serverResponse.error || 'Invalid username or password.');
+                    }
+            }
+            catch(error)
+            {
+                console.error('Error during logging in:', error);
+                alert('Error during logging in');
+            }
+        }); // end of loginButton
+
+        //fucntion that checks if teh user is logged in a keeps them logged in using sessions
+        window.addEventListener('load', async() => 
+        {
+          try
+          {
+            const response= await fetch('/checkSession');
+
+            const results =await response.json();
+            if(response.ok)
+                {
+                    if(results.loggedIn)
+                    {
+                        document.getElementById('loggedInUserDisplaySpan').textContent=results.username;
+                        document.getElementById('userDisplayDiv').style.display='block'; 
+                    }
+                    else
+                    {
+                        document.getElementById('userDisplayDiv').style.display='none';
+                    }
+                }
+          }
+          catch(error)
+          {
+            console.error('Error in fetching session data:', error);
+            alert('Error in fetching session data');
+          }
+        });
+
+      </script>
+    </body>
+
+    
+</html>

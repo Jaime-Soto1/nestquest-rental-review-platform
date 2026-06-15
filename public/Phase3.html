@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang=en dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+  <title>Rental Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--Our header that serves as menu bar to jump to pages-->
+  <header>
+    <div class="navbar">
+        <h1 class="navbar-brand">NestQuest</h1>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/signup.html"><i class="fas fa-user-plus"></i>Sign Up</a></li>
+                <li><a href="/login.html" class="login-button"><i class="fas fa-sign-in-alt"></i>Login</a></li>
+                <li><a href="/addRental.html"><i class="fas fa-plus-circle"></i>Add a Rental</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i>Search for rental and add a review</a></li>
+            </ul>
+        </nav>
+         <!-- div that i hidden till the user logins in and will display the username-->
+        <div class="navbar-right">
+          <div id="userDisplayDiv">
+            <span>Hello user: <span id="loggedInUserDisplaySpan"></span></span>
+          </div>
+        </div>
+    </div>
+  </header>
+
+  <!-- Big table that serves as the layout for all the features in nes phase 3-->
+  <table>
+    <thead>
+        <tr>
+            <th>
+                <h1>Most expensive rental</h1>
+                <div id="box">
+                    <label for="feature">Search most expensive rental by Feature:</label>
+                    <input type="text" id="feature" name="feature">
+                    <button id="expensiveButton">Click to see the most expensive rental.</button>
+                    <table id="expensiveTable">
+                      <thead>
+                        <tr>
+                          <th>Rental ID</th>
+                          <th>Address</th>
+                          <th>Description</th>
+                          <th>Feature</th>
+                          <th>Price</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                    <div id="expensiveResults"></div>
+                </div>
+            </th>
+            <th>
+                <h1>List user that posted at least 2 rental on the same date.</h1>
+                <div id="box">
+                  <label for="rentalOne">Enter first rental feature</label>
+                  <input type="text" id="rentalOne" name="rentalOne" required>
+                  <label for="rentalTwo">Enter second rental feature</label>
+                  <input type="text" id="rentalTwo" name="rentalTwo" required>
+                  <button id="searchUsersButton">Search</button>
+                  <table id = "usersTable">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>Date Posted</th>
+                        <th>First Rental</th>
+                        <th>Second Rental</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                    <div id="userResults"></div>
+                </div>
+            </th>
+        </tr>
+        <tr>
+            <th>
+                <h1>Search rental units reviewed with excellent or good rating by username.</h1>
+                <div id="box">
+                <label for="username">Username to search</label>
+                <input type="text" id="username" name="username">
+                <button id="searchCommentsButton">Search</button>
+                <table id="goodTable">
+                  <thead>
+                    <tr>
+                      <th>Rental ID</th>
+                      <th>Owner of rental</th>
+                      <th>Address</th>
+                      <th>Description</th>
+                      <th>Feature</th>
+                      <th>Price</th>
+                      <th>Reviewer</th>
+                      <th>Rating</th>
+                      <th>Comment left</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div id="goodResults"></div>
+                </div>
+              <br>
+            </th>
+            <br>
+            <th>
+                <h1>List users that posted the most number of rental units on a date</h1>
+                <div id="box">
+                    <label for="searchDate">Enter date to search (YYYY-MM-DD)</label>
+                    <input type="text" id="searchDate" name="searchDate" required>
+                    <button id="dateSearchButton">Search By Date</button>
+                    <table id="dateTable">
+                      <thead>
+                        <tr>
+                          <th>Users</th>
+                          <th>Post-count</th>
+                          <th>Date searched</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                    <div id="dateResults"></div>
+                </div>
+            </th>
+        </tr>
+        <br>
+        <tr>
+            <th>
+              <h1>Search for users that reviewed poor.</h1>  
+              <div id="box">
+                <button id="poorRatingButton">Click to see users that reviewed poor.</button>
+                <table id="poorReviewTable">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>RentalId</th>
+                      <th>rating</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div id="poorReviewResults"></div>
+              </div>
+            </th>
+            <br>
+            <th>
+              <h1>Display user such that each rental unit they posted so far never received any poor rating.</h1>
+              <div id="box">
+                <button id="task6Button">Click to see users.</button>
+                <table id="task6Table">
+                    <thead>
+                        <tr>
+                          <th>Username</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="task6Results"></div>
+              </div>
+            </th>
+        </tr>
+    </thead>
+  </table>
+
+  <!-- html pages have there only scripts instead of a common script.js-->
+  <script>
+    // expensive rental feature
+    const expensiveButton=document.getElementById('expensiveButton');
+    expensiveButton.addEventListener('click',async(event)=>{
+      // var required for displying the info
+      const feature = document.getElementById('feature').value;
+      const expensiveResultsDiv=document.getElementById('expensiveResults');
+      const table=document.getElementById('expensiveTable');
+      const expensiveBody=table.querySelector('tbody');
+      event.preventDefault(); 
+      try
+      {
+        //calls the app. to fetch the info from database
+        const serverResponse=await fetch(`/getExpensive?features=${feature}`);
+        const result=await serverResponse.json();
+
+        // empties the fields so info doesnt stay after a new call
+        expensiveBody.innerHTML='';
+        expensiveResultsDiv.innerHTML='';
+        
+        // format of info and what will be display to user in the table
+        const row = document.createElement('tr');
+        row.insertCell().textContent=result.rentalId;
+        row.insertCell().textContent=result.address;
+        row.insertCell().textContent=result.description;
+        row.insertCell().textContent=result.features;
+        row.insertCell().textContent=result.price;
+        expensiveBody.appendChild(row);
+      }
+      catch(error)
+      {
+        console.error('Error during search:', error);
+        expensiveResultsDiv.innerHTML='<p>An error occurred while searching for expersive rental.</p>';
+        }
+    });
+    
+    // searches for user's reviews that rateds rental with exellcent or good
+    const searchCommentsButton=document.getElementById('searchCommentsButton');
+    searchCommentsButton.addEventListener('click',async()=>{
+      // var required for displying the info
+      const usernameInput=document.getElementById('username').value;
+      const goodResultsDiv=document.getElementById('goodResults');
+      const table=document.getElementById('goodTable');
+      const goodBody=table.querySelector('tbody');
+
+      try
+      {
+        //calls the app. to fetch the info from database by usign info provided by user
+        const serverResponse=await fetch(`/searchGoodReviews?username=${usernameInput}`);
+
+        if (serverResponse.ok)
+        {
+          const results=await serverResponse.json();
+          goodBody.innerHTML='';
+          goodResultsDiv.innerHTML='';
+          if (results.length===0)
+          {
+            goodResultsDiv.innerHTML='<p>This user has no rentals that are reviewed.</p>'
+          }
+          else
+          {
+            // for each loop for each result in results, prints the table to goodBody
+           results.forEach(rental => {
+            const row = document.createElement('tr');
+            row.insertCell().textContent = rental.rentalId;
+            row.insertCell().textContent = rental.owner;
+            row.insertCell().textContent = rental.address;
+            row.insertCell().textContent = rental.description;
+            row.insertCell().textContent = rental.features;
+            row.insertCell().textContent = rental.price;
+            row.insertCell().textContent = rental.reviewer;
+            row.insertCell().textContent = rental.rating;
+            row.insertCell().textContent = rental.reviewerComment;
+            goodBody.appendChild(row);
+           });
+          }
+        }
+        else
+        {
+          const errorData=await serverResponse.json();
+          goodResultsDiv.innerHTML`<p> ${errorData.error|| 'Error with searching for rentals.'}</p>`
+        }
+      }
+      catch (error)
+      {
+        console.error('Error during search:', error);
+
+        goodResultsDiv.innerHTML='<p>An error occurred while searching for rentals with comments.</p>'
+      }
+    });
+
+    //search for the user that poseted the most rental on the date user wants to search 
+    const dateSearchButton=document.getElementById('dateSearchButton')
+    dateSearchButton.addEventListener('click',async(event)=>{
+        // var required for displying the info
+        const dateResultsDiv=document.getElementById('dateResults');
+        const table=document.getElementById('dateTable');
+        const dateBody=table.querySelector('tbody');
+        event.preventDefault(); 
+        const searchDate=document.getElementById('searchDate').value;
+        try
+        {
+            //calls the app. to fetch the info from database
+            const serverResponse=await fetch(`/topPosters?created_date=${searchDate}`);
+            if(serverResponse.ok)
+            {
+                const results=await serverResponse.json();
+                dateBody.innerHTML='';
+                dateResultsDiv.innerHTML='';
+                // for each loop for each result in results, prints the table to dateBody
+                results.forEach(user=>{
+                    const row = document.createElement('tr');
+                    row.insertCell().textContent = user.username;
+                    row.insertCell().textContent = user.postCounted;
+                    row.insertCell().textContent = searchDate;
+                    dateBody.appendChild(row);
+                });
+
+            }
+            else
+            {
+                const errorData=await serverResponse.json();
+                dateResultsDiv.innerHTML`<p> ${errorData.error|| 'Error with searching by date.'}</p>`;
+            }
+        }
+        catch(error)
+        {
+            console.error('Error during search:', error);
+            dateResultsDiv.innerHTML='<p>An error occurred while searching for post by date.</p>';
+        }
+    });
+
+    // finds users that posted a poor rating in a review
+    const poorRatingButton=document.getElementById('poorRatingButton');
+    poorRatingButton.addEventListener('click',async(event)=>{
+      // var required for displying the info
+      const poorRatingDiv=document.getElementById('poorReviewResults');
+      const table=document.getElementById('poorReviewTable');
+      const poorReviewBody=table.querySelector('tbody');
+      event.preventDefault(); 
+      try
+      {
+        //calls the app. to fetch the info from database
+        const serverResponse=await fetch('/getPoor');
+        const results=await serverResponse.json();
+
+        poorReviewBody.innerHTML='';
+        poorRatingDiv.innerHTML='';
+
+        if(results.length===0)
+        {
+          poorRatingDiv.innerHTML='<p>No user with ratings of poor found.</p>';
+        }
+        else
+        {
+          // for each loop for each result in results, prints the table to poorReviewBody
+          results.forEach(reviews =>{
+            const row=document.createElement('tr');
+            row.insertCell().textContent=reviews.username;
+            row.insertCell().textContent=reviews.rentalId;
+            row.insertCell().textContent=reviews.rating;
+            poorReviewBody.appendChild(row);
+          });
+        }
+      }
+      catch(error)
+      {
+          console.error('Error during search:', error);
+          poorRatingDiv.innerHTML='<p>An error occurred while searching for post by poor rating.</p>';
+      }
+    });
+
+    //formatting the date for Task 2
+    function dateToYMD(dateString) {
+      var date = new Date(dateString);
+      var day = String(date.getDate());
+      var month = String(date.getMonth() + 1); //Month from 0 to 11
+      var year = date.getFullYear();
+      return '' + year + '-' + (month<=9 ? '0' + month : month) + '-' + (day <= 9 ? '0' + day : day);
+    }
+
+    //Steven's code for task 2
+    const searchUsersButton=document.getElementById('searchUsersButton');
+    searchUsersButton.addEventListener('click',async(event)=>{
+      const userResultsDiv=document.getElementById('userResults');
+      const table=document.getElementById('usersTable');
+      const searchUserBody=table.querySelector('tbody');
+      event.preventDefault(); 
+      const rentalOneInput=document.getElementById('rentalOne').value;
+      const rentalTwoInput=document.getElementById('rentalTwo').value;
+      try
+      {
+        const serverResponse = await fetch(`/reviewsOnSameDay?feature1=${rentalOneInput}&feature2=${rentalTwoInput}`);
+
+        if(serverResponse.ok)
+            {
+                const results=await serverResponse.json();
+                searchUserBody.innerHTML='';
+                userResultsDiv.innerHTML='';
+                results.forEach(feature=>{
+                    const row = document.createElement('tr');
+                    row.insertCell().textContent = feature.username;
+                    row.insertCell().textContent = dateToYMD(feature.created_date);
+                    row.insertCell().textContent = rentalOneInput;
+                    row.insertCell().textContent = rentalTwoInput;
+                    searchUserBody.appendChild(row);
+                });
+
+            }
+            else
+            {
+                console.error(`Request failed with status: ${serverResponse.status} ${serverResponse.statusText}`);
+                const errorData=await serverResponse.json();
+                userResultsDiv.innerHTML=`<p> ${errorData.error|| 'Error with searching for users and rentals.'}</p>`;
+            }
+        }
+        catch(error)
+        {
+            console.error('Error during search:', error);
+            userResultsDiv.innerHTML='<p>An error occurred while searching for users that posted >= two rental units on same day.</p>';
+        }
+    }); //End of task 2
+
+     // jaime's task 6: Display users such that each rental unit they posted so far never received any poor rating.
+      const task6Button = document.getElementById('task6Button');
+      task6Button.addEventListener('click', async (event) => {
+        const task6ResultsDiv = document.getElementById('task6Results');
+        const table = document.getElementById('task6Table');
+        const task6Body = table.querySelector('tbody');
+        event.preventDefault();
+
+      try 
+      {
+            // Fetch data from the server for Task 6
+            const serverResponse = await fetch('/task6');
+            const results = await serverResponse.json();
+
+            task6Body.innerHTML = '';
+            task6ResultsDiv.innerHTML = '';
+
+            if (results.length === 0) {
+                task6ResultsDiv.innerHTML = '<p>No users found.</p>';
+            } else {
+                // Loop through results and populate the table
+                results.forEach((user) => {
+                    const row = document.createElement('tr');
+                    row.insertCell().textContent = user.username;
+                    task6Body.appendChild(row);
+                });
+            }
+        } catch (error) {
+            console.error('Error during Task 6:', error);
+            task6ResultsDiv.innerHTML = '<p>An error occurred while fetching data for Task 6.</p>';
+        }
+      });
+
+    //fucntion that checks if teh user is logged in a keeps them logged in using sessions
+    window.addEventListener('load', async() => 
+    {
+      try
+      {
+        const response= await fetch('/checkSession');
+
+        const results =await response.json();
+        if(response.ok)
+            {
+                if(results.loggedIn)
+                {
+                    document.getElementById('loggedInUserDisplaySpan').textContent=results.username;
+                    document.getElementById('userDisplayDiv').style.display='block'; 
+                }
+                else
+                {
+                    document.getElementById('userDisplayDiv').style.display='none';
+                }
+            }
+      }
+      catch(error)
+      {
+        console.error('Error in fetching session data:', error);
+        alert('Error in fetching session data');
+      }
+    });
+
+      
+    /* maybe delete
+            // expensive rental feature
+    const expensiveButton=document.getElementById('expensiveButton');
+    expensiveButton.addEventListener('click',async(event)=>{
+      // var required for displying the info
+      const expensiveResultsDiv=document.getElementById('expensiveResults');
+      const table=document.getElementById('expensiveTable');
+      const expensiveBody=table.querySelector('tbody');
+      event.preventDefault(); 
+      try
+      {
+        //calls the app. to fetch the info from database
+        const serverResponse=await fetch('/getExpensive');
+        const results=await serverResponse.json();
+
+        // empties the fields so info doesnt stay after a new call
+        expensiveBody.innerHTML='';
+        expensiveResultsDiv.innerHTML='';
+        
+        // format of info and what will be display to user in the table
+        results.forEach(rental => {
+            const row = document.createElement('tr');
+            row.insertCell().textContent = rental.features;
+            row.insertCell().textContent = rental.price;
+
+            expensiveBody.appendChild(row);
+        });
+      }
+      catch(error)
+      {
+        console.error('Error during search:', error);
+        expensiveResultsDiv.innerHTML='<p>An error occurred while searching for expersive rental.</p>';
+        }
+    });
+    */
+
+  </script>
+</body>
+</html> 

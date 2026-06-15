@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang=en dir="ltr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Comp 440 Team 5 Sign-up Page</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    
+    <body>
+        <!--Our header that serves as menu bar to jump to pages-->
+        <header>
+            <div class="navbar">
+                <h1 class="navbar-brand">NestQuest</h1>
+                <nav>
+                    <ul class="nav-links">
+                        <li><a href="/"><i class="fas fa-home"></i>Home</a></li>
+                        <li><a href="/login.html" class="login-button"><i class="fas fa-sign-in-alt"></i>Login</a></li>
+                        <li><a href="/addRental.html"><i class="fas fa-plus-circle"></i>Add a Rental</a></li>
+                        <li><a href="/search.html"><i class="fas fa-search"></i>Search for rental and add a review</a></li>
+                        <li><a href="/Phase3.html"><i class="fas fa-search"></i>Phase 3 requirments</a></li>
+                    </ul>
+                </nav>
+                 <!-- div that i hidden till the user logins in and will display the username-->
+                <div class="navbar-right">
+                  <div id="userDisplayDiv">
+                    <span>Hello user: <span id="loggedInUserDisplaySpan"></span></span>
+                  </div>
+                </div>
+            </div>
+        </header>
+
+        <!--sign in form-->
+        <div id="formCSS">
+            <form id="signUpForm">
+                <label>Username: <input type="text" id="username"> </label><br><br>
+                <label>Password: <input type="password" id="password"> </label><br><br>
+                <label>Confrim Password: <input type="password" id="passwordConfirm"> </label><br><br>
+                <label>First Name: <input type="text" id="firstName"> </label><br><br>
+                <label>Last Name: <input type="text" id="lastName"> </label><br><br>
+                <label>Email: <input type="text" id="email"> </label><br><br>
+                <label>Phone: <input type="text" id="phone"> </label><br><br>
+                <button type="submit">Sign-up</button>
+              </form>
+        </div>
+
+        <!-- html pages have there only scripts instead of a common script.js-->
+        <script>
+          // function to allow user to sign up
+          const signUpButton=document.getElementById('signUpForm');
+          signUpButton.addEventListener('submit',async(event)=>
+            {
+                event.preventDefault();
+                const username=document.getElementById('username').value;
+                const password=document.getElementById('password').value;
+                const confirmPassword=document.getElementById('passwordConfirm').value
+                const firstName=document.getElementById('firstName').value;
+                const lastName=document.getElementById('lastName').value;
+                const email=document.getElementById('email').value;
+                const phone=document.getElementById('phone').value;
+                
+                
+                // if condition that will check if password is the same as confirmPassword, else it match can continues with sign up
+                if (password!==confirmPassword)
+                {
+                    alert('Password does not match the confirming password')
+                }
+
+                else
+                {
+                    const serverResponse= await fetch('/signUp',
+                        {
+                            method: 'POST',
+                            headers:{'Content-Type': 'application/json'},
+                            body: JSON.stringify({username,password,firstName,lastName,email,phone})
+                        });
+
+                        if(serverResponse.ok)
+                        {
+                            const serverData=await serverResponse.json();
+                            alert(serverData.message);
+                            window.location.href='/public/login.html';
+                        }
+
+                        else
+                        {
+                            const errorMessage=await serverResponse.json();
+                            alert(errorMessage.error);
+                        }
+                }
+            }); // end of signUpButton
+
+            //fucntion that checks if teh user is logged in a keeps them logged in using sessions
+            window.addEventListener('load', async() => 
+            {
+                try
+                {
+                    const response= await fetch('/checkSession');
+
+                    const results =await response.json();
+                    if(response.ok)
+                    {
+                        if(results.loggedIn)
+                        {
+                            document.getElementById('loggedInUserDisplaySpan').textContent=results.username;
+                            document.getElementById('userDisplayDiv').style.display='block'; 
+                        }
+                        else
+                        {
+                            document.getElementById('userDisplayDiv').style.display='none';
+                        }
+                    }
+                }
+                catch(error)
+                {
+                    console.error('Error in fetching session data:', error);
+                    alert('Error in fetching session data');
+                }
+            });
+
+        </script>
+    </body>
+</html>
